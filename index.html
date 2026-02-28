@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eranvi | Financial Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 antialiased">
+
+    <div class="min-h-screen flex flex-col">
+        <nav class="bg-slate-900 text-white p-6 shadow-2xl border-b border-emerald-500/30">
+            <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500 p-2 rounded-lg">
+                        <i class="fas fa-wallet text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight">Eranvi <span class="text-emerald-400 font-light text-sm ml-2">Control de Capital</span></h1>
+                </div>
+                <div class="bg-slate-800 px-4 py-2 rounded-full text-xs font-medium text-emerald-400 border border-slate-700" id="currentDate"></div>
+            </div>
+        </nav>
+
+        <main class="container mx-auto p-4 md:p-8 flex-grow">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-200 group hover:border-emerald-500 transition-all duration-300">
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Capital Disponible</p>
+                    <h2 class="text-4xl font-black text-slate-800 tracking-tight" id="capitalDisplay">$0.00</h2>
+                    <div class="mt-2 h-1 w-12 bg-emerald-500 rounded-full"></div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Última Actividad</p>
+                    <p class="text-lg font-semibold text-slate-700 truncate" id="lastOp">--</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Ciclo Operativo</p>
+                    <p class="text-lg font-semibold text-slate-700" id="weekDisplay">--</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 bg-white p-8 rounded-2xl shadow-xl border border-slate-100 h-fit">
+                    <h3 class="text-xl font-bold mb-6 text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-plus-circle text-emerald-500"></i> Nueva Operación
+                    </h3>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Ubicación / Destino</label>
+                            <select id="propiedad" class="w-full rounded-xl border-slate-200 bg-slate-50 p-3 text-slate-700 focus:ring-2 focus:ring-emerald-500 transition-all outline-none border">
+                                <option value="Refugio">🏠 Refugio</option>
+                                <option value="Rebi">🏠 Rebi</option>
+                                <option value="Bambu">🏠 Bambú</option>
+                                <option value="Good Vibes">🏠 Good Vibes</option>
+                                <option value="Pagos Empleados">💼 Pago Empleados / Admin</option>
+                                <option value="Inyectar">➕ Inyectar Capital</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Concepto Detallado</label>
+                            <select id="concepto" class="w-full rounded-xl border-slate-200 bg-slate-50 p-3 text-slate-700 focus:ring-2 focus:ring-emerald-500 transition-all outline-none border">
+                                <optgroup label="Egresos (Gastos)">
+                                    <option value="Insumos">Insumos Generales</option>
+                                    <option value="Don Tito">Mantenimiento: Don Tito</option>
+                                    <option value="Kevin">Jardinería: Kevin</option>
+                                    <option value="Miguel">Mantenimiento: Miguel</option>
+                                    <option value="Goyo">Albañil : Goyo</option>
+                                    <option value="Teito">Limpieza: Teito</option>
+                                </optgroup>
+                                <optgroup label="Ingresos">
+                                    <option value="Inyección de Capital">➕ Recarga de Saldo</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Monto Total</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                                <input type="number" id="monto" class="w-full rounded-xl border-slate-200 bg-slate-50 p-3 pl-8 text-slate-700 focus:ring-2 focus:ring-emerald-500 transition-all outline-none border font-bold" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 grid grid-cols-1 gap-3">
+                            <button onclick="registrar(false)" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-rose-600 transition-all duration-300 shadow-lg flex items-center justify-center gap-2">
+                                <i class="fas fa-arrow-down"></i> Registrar Gasto
+                            </button>
+                            <button onclick="registrar(true)" class="w-full bg-emerald-500 text-white py-4 rounded-xl font-bold hover:bg-emerald-600 transition-all duration-300 shadow-lg flex items-center justify-center gap-2">
+                                <i class="fas fa-arrow-up"></i> Inyectar Capital
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                        <div class="bg-slate-900 p-5 flex justify-between items-center">
+                            <h3 class="text-white font-bold flex items-center gap-2">
+                                <i class="fas fa-list-ul text-emerald-400"></i> Historial de Movimientos
+                            </h3>
+                            <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] uppercase font-black rounded-full tracking-widest">Live Sync</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100">
+                                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase">Fecha / Hora</th>
+                                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase text-center">Semana</th>
+                                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase">Ubicación/Destino</th>
+                                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase">Concepto</th>
+                                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase text-right">Monto</th>
+                                        <th class="p-4"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaCuerpo" class="divide-y divide-slate-50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-database.js";
+
+        // CONFIGURACIÓN DE TU FIREBASE (Asegúrate de que estos datos sean correctos)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAz...",
+            authDomain: "eranvi-costos.firebaseapp.com",
+            databaseURL: "https://eranvi-costos-default-rtdb.firebaseio.com", 
+            projectId: "eranvi-costos",
+            storageBucket: "eranvi-costos.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abc123"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        function getWeekNumber(d) {
+            d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+            var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        window.registrar = function(esIngreso) {
+            const montoInput = document.getElementById('monto');
+            const monto = parseFloat(montoInput.value);
+            const propiedad = document.getElementById('propiedad').value;
+            const concepto = document.getElementById('concepto').value;
+
+            if (!monto || monto <= 0) return alert("Por favor, ingresa un monto válido.");
+
+            const fechaActual = new Date();
+            
+            // Lógica corregida: 
+            // Si el botón presionado es "Inyectar Capital" (esIngreso = true), el monto es positivo.
+            // Si el botón es "Registrar Gasto" (esIngreso = false), el monto es negativo.
+            const montoFinal = esIngreso ? Math.abs(monto) : -Math.abs(monto);
+
+            const nuevaOperacion = {
+                fecha: fechaActual.toLocaleDateString('es-MX'),
+                hora: fechaActual.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                semana: getWeekNumber(fechaActual),
+                propiedad: propiedad,
+                concepto: concepto,
+                monto: montoFinal,
+                timestamp: Date.now()
+            };
+
+            push(ref(db, 'operaciones'), nuevaOperacion)
+                .then(() => {
+                    montoInput.value = "";
+                })
+                .catch((error) => {
+                    alert("Error al guardar: " + error.message);
+                });
+        };
+
+        window.eliminarMovimiento = function(id) {
+            if (confirm("¿Eliminar este registro de forma permanente?")) {
+                remove(ref(db, `operaciones/${id}`));
+            }
+        };
+
+        onValue(ref(db, 'operaciones'), (snapshot) => {
+            const data = snapshot.val();
+            const tabla = document.getElementById('tablaCuerpo');
+            tabla.innerHTML = "";
+            let balance = 0;
+
+            if (data) {
+                const keys = Object.keys(data);
+                const lista = keys.map(key => ({
+                    id: key,
+                    ...data[key]
+                })).sort((a, b) => b.timestamp - a.timestamp);
+                
+                lista.forEach(op => {
+                    balance += op.monto;
+                    const row = `
+                        <tr class="hover:bg-slate-50/80 transition-all">
+                            <td class="p-4">
+                                <span class="text-sm font-bold text-slate-700 block">${op.fecha}</span>
+                                <span class="text-[10px] text-slate-400 font-medium">${op.hora}</span>
+                            </td>
+                            <td class="p-4 text-center">
+                                <span class="bg-slate-100 text-slate-600 text-[10px] px-2 py-1 rounded font-bold">W-${op.semana}</span>
+                            </td>
+                            <td class="p-4 text-sm font-semibold text-slate-600 italic">
+                                ${op.propiedad}
+                            </td>
+                            <td class="p-4">
+                                <span class="text-sm text-slate-700 font-medium">${op.concepto}</span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <span class="text-sm font-black ${op.monto > 0 ? 'text-emerald-500' : 'text-rose-500'}">
+                                    ${op.monto > 0 ? '+' : ''}${op.monto.toLocaleString('es-MX', {minimumFractionDigits: 2})}
+                                </span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <button onclick="eliminarMovimiento('${op.id}')" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-300 hover:text-rose-500 transition-all">
+                                    <i class="fas fa-trash-alt text-xs"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tabla.innerHTML += row;
+                });
+
+                document.getElementById('capitalDisplay').innerText = `$${balance.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+                document.getElementById('lastOp').innerText = lista[0].concepto + " en " + lista[0].propiedad;
+                document.getElementById('weekDisplay').innerText = "Semana Actual: " + getWeekNumber(new Date());
+            } else {
+                document.getElementById('capitalDisplay').innerText = "$0.00";
+                document.getElementById('lastOp').innerText = "Sin movimientos";
+                document.getElementById('weekDisplay').innerText = "Semana " + getWeekNumber(new Date());
+                tabla.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-slate-400 italic">No hay datos registrados aún</td></tr>`;
+            }
+        });
+
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    </script>
+</body>
+</html>
